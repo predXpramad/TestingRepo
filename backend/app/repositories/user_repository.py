@@ -16,7 +16,7 @@ class UserRepository:
         stmt = select(Users).where(Users.email == normalized_email)
         return self.db.scalar(stmt)
 
-    def get_by_id(self, user_id: int) -> Users | None:
+    def get_by_id(self, user_id: uuid.UUID | str) -> Users | None:
         stmt = select(Users).where(Users.id == user_id)
         return self.db.scalar(stmt)
 

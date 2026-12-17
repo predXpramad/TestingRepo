@@ -71,7 +71,7 @@ def is_token_revoked(jti: str):
 
 # JWT Access Token
 def create_access_token(subject: str, expires_delta: timedelta | None = None) -> str:
-    expire = datetime.now(UTC) + (2 or timedelta(minutes=settings.jwt_token_expire_minutes))
+    expire = datetime.now(UTC) + (expires_delta or timedelta(minutes=settings.jwt_token_expire_minutes))
     payload: dict = {
         "sub": subject,
         "exp": expire,

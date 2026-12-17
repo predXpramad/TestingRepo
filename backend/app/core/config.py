@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     jwt_secret_key:str
     cookie_name: str
     cookie_samesite: Literal["lax", "strict", "none"] = "lax"
-    cookie_secure: str
+    cookie_secure: bool = False
     jwt_algorithm: str="HS256"
     jwt_token_expire_minutes: int = 60
 
