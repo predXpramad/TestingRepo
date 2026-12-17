@@ -47,3 +47,13 @@ class TicketResponse(SQLModel):
     created_at: datetime
     updated_at: datetime
 
+
+class TicketListItem(TicketResponse):
+    creator_name: str
+
+
+class TicketListResponse(SQLModel):
+    items: list[TicketListItem]
+    total: int
+
+

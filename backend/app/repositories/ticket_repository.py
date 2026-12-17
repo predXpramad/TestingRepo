@@ -1,11 +1,11 @@
 from datetime import UTC, datetime
 import uuid
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.models.models import PriorityEnum, TicketStatusEnum, Tickets
+from app.models.models import PriorityEnum, TicketStatusEnum, Tickets, Users
 
 
 class TicketRepository:
@@ -13,7 +13,6 @@ class TicketRepository:
         self.db = db
 
     def get_latest_ticket_code_by_prefix(self, prefix: str) -> str | None:
-        """Return the highest ticket_code matching the given prefix (e.g. 'TKT-2026-')."""
         stmt = (
             select(Tickets.ticket_code)
             .where(Tickets.ticket_code.like(f"{prefix}%"))
@@ -23,9 +22,39 @@ class TicketRepository:
         return self.db.scalar(stmt)
 
     def count_by_user(self, user_id: uuid.UUID) -> int:
-        """Return the number of tickets created by the given user."""
         stmt = select(func.count()).select_from(Tickets).where(Tickets.created_by == user_id)
         return int(self.db.scalar(stmt) or 0)
+
+    def get_user_tickets(
+        self,
+        user_id: uuid.UUID,
+        status: TicketStatusEnum | None = None,
+        search: str | None = None,
+    ) -> list[tuple[Tickets, str]]:
+        stmt = (
+            select(Tickets, Users.full_name)
+            .join(Users, Tickets.created_by == Users.id)
+            .where(Tickets.created_by == user_id)
+        )
+
+        if status is not None:
+            stmt = stmt.where(Tickets.status == status)
+
+        if search:
+            term = search.strip()
+            if term:
+                escaped = term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+                pattern = f"%{escaped}%"
+                stmt = stmt.where(
+                    or_(
+                        Tickets.title.ilike(pattern, escape="\\"),
+                        Tickets.description.ilike(pattern, escape="\\"),
+                        Tickets.ticket_code.ilike(pattern, escape="\\"),
+                    )
+                )
+
+        stmt = stmt.order_by(Tickets.created_at.desc())
+        return list(self.db.execute(stmt).all())
 
     def create(
         self,
@@ -39,7 +68,6 @@ class TicketRepository:
         created_at: datetime | None = None,
         updated_at: datetime | None = None,
     ) -> Tickets:
-        """Persist a new ticket record with the generated ticket_code."""
         now = datetime.now(UTC)
         ticket = Tickets(
             id=id or uuid.uuid4(),
@@ -61,5 +89,6 @@ class TicketRepository:
             raise
         self.db.refresh(ticket)
         return ticket
+
 
 

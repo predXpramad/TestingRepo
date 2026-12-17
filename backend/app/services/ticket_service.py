@@ -7,13 +7,12 @@ from sqlalchemy.exc import IntegrityError
 from app.models.models import TicketStatusEnum, Tickets
 from app.repositories.ticket_repository import TicketRepository
 from app.repositories.user_repository import UserRepository
-from app.schemas.ticket import TicketCreate
+from app.schemas.ticket import TicketCreate, TicketListItem, TicketListResponse
 
 MAX_TICKET_CODE_ATTEMPTS = 5
 
 
 def _is_ticket_code_conflict(exc: IntegrityError) -> bool:
-    """Return True when IntegrityError was caused by a duplicate ticket_code."""
     return "ticket_code" in str(exc.orig).lower()
 
 
@@ -27,7 +26,6 @@ class TicketService:
         self.ticket_repo = ticket_repo
 
     def generate_ticket_code(self, year: int | None = None) -> str:
-        """Generate the next sequential ticket_code in TKT-YYYY-NNNN format."""
         target_year = year or datetime.now(UTC).year
         prefix = f"TKT-{target_year}-"
         latest_code = self.ticket_repo.get_latest_ticket_code_by_prefix(prefix)
@@ -40,13 +38,40 @@ class TicketService:
 
         return f"{prefix}{next_seq:04d}"
 
+    def list_tickets(
+        self,
+        user_id: uuid.UUID,
+        ticket_status: TicketStatusEnum | None = None,
+        search: str | None = None,
+    ) -> TicketListResponse:
+        rows = self.ticket_repo.get_user_tickets(
+            user_id=user_id,
+            status=ticket_status,
+            search=search,
+        )
+        items = [
+            TicketListItem(
+                id=ticket.id,
+                ticket_code=ticket.ticket_code,
+                title=ticket.title,
+                description=ticket.description,
+                status=ticket.status,
+                priority=ticket.priority,
+                created_by=ticket.created_by,
+                creator_name=creator_name,
+                created_at=ticket.created_at,
+                updated_at=ticket.updated_at,
+            )
+            for ticket, creator_name in rows
+        ]
+        return TicketListResponse(items=items, total=len(items))
+
     def create_ticket(
         self,
         user_id: uuid.UUID,
         payload: TicketCreate,
         ticket_status: TicketStatusEnum = TicketStatusEnum.OPEN,
     ) -> Tickets:
-        """Automatically assign a unique ticket_code and persist the new ticket."""
         for attempt in range(MAX_TICKET_CODE_ATTEMPTS):
             ticket_code = self.generate_ticket_code()
             try:
@@ -71,6 +96,7 @@ class TicketService:
             status_code=status.HTTP_409_CONFLICT,
             detail="Could not generate a unique ticket code. Please retry.",
         )
+
 
 
 

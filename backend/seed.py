@@ -69,7 +69,6 @@ sample_tickets_by_email: dict[str, list[dict]] = {
 
 
 def seed_db(session: Session | None = None) -> None:
-    """Seed initial users and sample tickets with auto-generated ticket_codes."""
     owns_session = session is None
     active_session = session or Session(engine)
 

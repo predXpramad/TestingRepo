@@ -36,7 +36,6 @@ def get_ticket_service(
 
 
 def _extract_token(request: Request) -> str | None:
-    """Extract JWT from Authorization Bearer header or auth cookie."""
     auth_header = request.headers.get("Authorization")
     if auth_header:
         scheme, _, credentials = auth_header.partition(" ")
