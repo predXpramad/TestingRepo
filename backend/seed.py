@@ -42,7 +42,7 @@ sample_tickets_by_email: dict[str, list[dict]] = {
             "title": "Request staging database access",
             "description": "Need read-only credentials for the Q4 analytics staging replica.",
             "priority": PriorityEnum.MEDIUM,
-            "status": TicketStatusEnum.CLOSED,
+            "status": TicketStatusEnum.RESOLVED,
         },
     ],
     "bob@company.com": [
@@ -62,7 +62,7 @@ sample_tickets_by_email: dict[str, list[dict]] = {
             "title": "Rotate expired vendor webhook secret",
             "description": "Payment sandbox webhook verification failed due to expired signing key.",
             "priority": PriorityEnum.MEDIUM,
-            "status": TicketStatusEnum.CLOSED,
+            "status": TicketStatusEnum.RESOLVED,
         },
     ],
 }

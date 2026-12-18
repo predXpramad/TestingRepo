@@ -34,6 +34,10 @@ class TicketUpdate(SQLModel):
     priority: PriorityEnum | None = Field(default=None)
 
 
+class TicketStatusUpdate(SQLModel):
+    status: TicketStatusEnum
+
+
 class TicketResponse(SQLModel):
     model_config = ConfigDict(from_attributes=True)
 

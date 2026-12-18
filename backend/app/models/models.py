@@ -11,7 +11,7 @@ import uuid
 class TicketStatusEnum(str, Enum):
       OPEN = "OPEN"
       IN_PROGRESS = "IN_PROGRESS"
-      CLOSED = "CLOSED"
+      RESOLVED = "RESOLVED"
 
 class PriorityEnum(str, Enum):
       LOW = "LOW"

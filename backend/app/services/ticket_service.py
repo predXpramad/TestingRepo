@@ -97,6 +97,33 @@ class TicketService:
             detail="Could not generate a unique ticket code. Please retry.",
         )
 
+    def update_ticket_status(
+        self,
+        ticket_id: uuid.UUID,
+        user_id: uuid.UUID,
+        new_status: TicketStatusEnum,
+    ) -> Tickets:
+        ticket = self.ticket_repo.get_by_id(ticket_id)
+        if ticket is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Ticket not found",
+            )
+
+        if ticket.created_by != user_id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="ERR_TICKET_OWNERSHIP_VIOLATION: Not authorized to modify this ticket",
+            )
+
+        if ticket.status == TicketStatusEnum.RESOLVED and new_status == TicketStatusEnum.OPEN:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="ERR_INVALID_STATUS_TRANSITION: Resolved tickets cannot be reopened directly; move to IN_PROGRESS first",
+            )
+
+        return self.ticket_repo.update_status(ticket=ticket, status=new_status)
+
 
 
 

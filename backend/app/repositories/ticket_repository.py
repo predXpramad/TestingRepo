@@ -56,6 +56,23 @@ class TicketRepository:
         stmt = stmt.order_by(Tickets.created_at.desc())
         return list(self.db.execute(stmt).all())
 
+    def get_by_id(self, ticket_id: uuid.UUID) -> Tickets | None:
+        stmt = select(Tickets).where(Tickets.id == ticket_id)
+        return self.db.scalar(stmt)
+
+    def update_status(self, ticket: Tickets, status: TicketStatusEnum) -> Tickets:
+        ticket.status = status
+        ticket.updated_at = datetime.now(UTC)
+
+        self.db.add(ticket)
+        try:
+            self.db.commit()
+        except SQLAlchemyError:
+            self.db.rollback()
+            raise
+        self.db.refresh(ticket)
+        return ticket
+
     def create(
         self,
         ticket_code: str,
