@@ -14,6 +14,9 @@ class Settings(BaseSettings):
     cookie_secure: bool = False
     jwt_algorithm: str="HS256"
     jwt_token_expire_minutes: int = 60
+    cors_origins: list[str] = ["http://localhost:5173", "http://localhost:3000"]
+    expected_portal_source: str = "Web-Client"
+    assessment_client_header: str = "Intern-Portal-v1"
 
     model_config = SettingsConfigDict(
         env_file='.env',
