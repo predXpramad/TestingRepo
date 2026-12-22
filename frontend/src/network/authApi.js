@@ -1,1 +1,12 @@
-// * Auth endpoint functions (login)
+import { request } from './httpClient'
+
+export function login(credentials) {
+  return request('/auth/login', {
+    method: 'POST',
+    body: credentials,
+  })
+}
+
+export function getCurrentUser() {
+  return request('/auth/me')
+}
